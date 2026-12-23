@@ -2,317 +2,437 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vibez — Interactive Nightlife Map Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vibez" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322c55e'/%3E%3Cstop offset='50%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='900' text-anchor='middle' fill='%230b0e14'%3EV%3C/text%3E%3C/svg%3E" />
+  <title>Vibez — Live Nightlife Map</title>
   <style>
     :root {
       --bg: #0b0e14;
-      --panel: #131823;
-      --panel-2: #1a2130;
-      --border: #252f42;
-      --text: #eef2ff;
-      --muted: #93a0b8;
+      --surface: rgba(19, 24, 35, 0.92);
+      --surface-solid: #131823;
+      --card: #1a2130;
+      --card-2: #20293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --green: #22c55e;
-      --green-glow: rgba(34, 197, 94, 0.35);
       --yellow: #f59e0b;
-      --yellow-glow: rgba(245, 158, 11, 0.35);
       --red: #ef4444;
-      --red-glow: rgba(239, 68, 68, 0.35);
       --accent: #38bdf8;
       --promo: #a855f7;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-h: 64px;
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior: none;
     }
 
-    /* Header */
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      background: rgba(19, 24, 35, 0.92);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      flex-wrap: wrap;
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #22c55e, #f59e0b, #ef4444);
+    /* App Shell */
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
       display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 18px;
-      color: #0b0e14;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.3);
+      grid-template-columns: 1fr 400px;
+      overflow: hidden;
     }
 
-    .brand h1 { font-size: 18px; letter-spacing: 0.4px; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
-
-    .mode-tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .mode-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 7px 12px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .mode-tab.active {
-      background: var(--panel-2);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .header-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-    }
-
-    .xp-pill {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--accent);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    /* Main Layout */
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 390px;
-      min-height: calc(100vh - 61px);
-    }
-
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-      aside { border-left: none; border-top: 1px solid var(--border); }
-    }
-
-    /* Map Area */
+    /* Map Stage */
     .map-stage {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      background: #0d121c;
-      min-height: 520px;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 7px;
-      padding: 10px 14px;
-      background: rgba(11, 14, 20, 0.85);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      z-index: 10;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.15s;
-    }
-
-    .chip:hover { color: var(--text); border-color: #3a4864; }
-    .chip.active { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot.green { background: var(--green); }
-    .dot.yellow { background: var(--yellow); }
-    .dot.red { background: var(--red); }
-    .dot.promo { background: var(--promo); }
-
-    .map-viewport {
-      position: relative;
-      flex: 1;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, #162033 0%, #0b0f18 75%);
+      background: #0b1019;
+      touch-action: none;
+      user-select: none;
     }
 
     svg#city-map {
       width: 100%;
       height: 100%;
       display: block;
-      min-height: 460px;
+      cursor: grab;
     }
+    svg#city-map:active { cursor: grabbing; }
 
-    .road-major { stroke: #1f2b40; stroke-width: 18; stroke-linecap: round; }
-    .road-major-center { stroke: #2b3a55; stroke-width: 1.5; stroke-dasharray: 8 10; }
-    .road-minor { stroke: #182233; stroke-width: 9; stroke-linecap: round; }
-    .block-fill { fill: #101724; stroke: #1b2538; stroke-width: 1; }
-    .park-fill { fill: rgba(34, 197, 94, 0.08); stroke: rgba(34, 197, 94, 0.2); stroke-width: 1; }
-    .street-label { fill: #4f6180; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
-    .district-label { fill: rgba(147, 160, 184, 0.22); font-size: 20px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+    .road-major { stroke: #1f2b40; stroke-width: 22; stroke-linecap: round; }
+    .road-major-center { stroke: #314260; stroke-width: 1.5; stroke-dasharray: 8 10; }
+    .road-minor { stroke: #182233; stroke-width: 11; stroke-linecap: round; }
+    .block-fill { fill: #101724; stroke: #1c273b; stroke-width: 1.2; }
+    .park-fill { fill: rgba(34, 197, 94, 0.08); stroke: rgba(34, 197, 94, 0.22); stroke-width: 1.2; }
+    .street-label { fill: #526585; font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; pointer-events: none; }
+    .district-label { fill: rgba(148, 163, 184, 0.16); font-size: 21px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; pointer-events: none; }
 
     .crawl-path {
       fill: none;
       stroke: var(--accent);
-      stroke-width: 4;
-      stroke-dasharray: 9 7;
+      stroke-width: 4.5;
+      stroke-dasharray: 10 8;
       stroke-linecap: round;
       animation: dashMove 1.1s linear infinite;
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
     }
+    @keyframes dashMove { to { stroke-dashoffset: -18; } }
 
-    @keyframes dashMove {
-      to { stroke-dashoffset: -16; }
-    }
-
-    .venue-pin { cursor: pointer; transition: transform 0.15s ease; }
-    .venue-pin:hover { opacity: 0.96; }
-
+    .venue-pin { cursor: pointer; }
     .pulse-ring {
       transform-box: fill-box;
       transform-origin: center;
       animation: pulse 2.2s infinite ease-out;
     }
-
     @keyframes pulse {
-      0% { transform: scale(1); opacity: 0.6; }
-      100% { transform: scale(2.1); opacity: 0; }
+      0% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(2.2); opacity: 0; }
     }
 
-    .map-legend {
+    .user-dot-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulse 2.6s infinite ease-out;
+    }
+
+    /* Floating Top Overlay */
+    .top-overlay {
       position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: rgba(19, 24, 35, 0.9);
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(10px + var(--safe-top)) 12px 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .top-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(13, 18, 28, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 16px;
       padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #f59e0b, #ef4444);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #0b0e14;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.32);
+    }
+
+    .brand-text h1 { font-size: 15.5px; font-weight: 800; line-height: 1.1; }
+    .brand-text span {
       font-size: 11px;
       color: var(--muted);
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      backdrop-filter: blur(8px);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .xp-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-    .map-toast {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(19, 24, 35, 0.95);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 8px 14px;
+    /* Filter Chips */
+    .filter-bar {
+      pointer-events: auto;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(19, 24, 35, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #cbd5e1;
+      padding: 7px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 20;
+      cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .chip:active { transform: scale(0.95); }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+      border-color: var(--accent);
     }
 
-    .map-toast.show { opacity: 1; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot.green { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .dot.yellow { background: var(--yellow); box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
+    .dot.red { background: var(--red); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+    .dot.promo { background: var(--promo); box-shadow: 0 0 8px rgba(168, 85, 247, 0.7); }
 
-    /* Side Panel */
-    aside {
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      padding: 16px;
-      overflow-y: auto;
+    /* Floating Map Controls */
+    .map-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 24px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 8px;
+      z-index: 18;
+      align-items: center;
     }
 
-    .card {
-      background: var(--panel-2);
+    .map-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      background: rgba(19, 24, 35, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      transition: transform 0.12s;
+    }
+    .map-btn:active { transform: scale(0.92); }
+
+    .fab-vibe {
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #06131d;
+      font-weight: 900;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.4);
+      transition: transform 0.12s;
+      white-space: nowrap;
+    }
+    .fab-vibe:active { transform: scale(0.94); }
+
+    /* Desktop map legend */
+    .map-legend {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      background: rgba(13, 18, 28, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      gap: 11px;
+      backdrop-filter: blur(12px);
+      z-index: 15;
+    }
+    .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(18px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Side Panel (Desktop) / Bottom Sheet (Mobile) */
+    .sheet {
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      z-index: 25;
+    }
+
+    .sheet-handle-wrap {
+      display: none;
+      padding: 10px 0 6px;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    /* Desktop Tab Header */
+    .desktop-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      padding: 10px 10px;
+      background: rgba(11, 14, 20, 0.65);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .d-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .d-tab.active {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .sheet-scroll {
+      flex: 1;
+      overflow-y: auto;
       padding: 14px;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Cards & Venue UI */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .venue-peek-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
 
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
+      gap: 5px;
+      font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.7px;
-      padding: 4px 9px;
+      padding: 3.5px 9px;
       border-radius: 999px;
     }
-
     .status-badge.green { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
     .status-badge.yellow { background: rgba(245, 158, 11, 0.16); color: var(--yellow); border: 1px solid rgba(245, 158, 11, 0.4); }
     .status-badge.red { background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
 
-    .venue-header {
+    .venue-title { font-size: 19px; font-weight: 800; margin-top: 6px; line-height: 1.15; }
+    .venue-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .score-box { text-align: right; flex-shrink: 0; }
+    .score-num { font-size: 28px; font-weight: 900; line-height: 1; }
+    .score-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
+
+    .quick-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-top: 12px;
     }
-
-    .venue-header h2 { font-size: 19px; margin-bottom: 2px; }
-    .venue-sub { font-size: 12px; color: var(--muted); }
-
-    .score-box {
-      text-align: right;
-      min-width: 58px;
-    }
-
-    .score-num { font-size: 26px; font-weight: 900; line-height: 1; }
-    .score-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
 
     .stats-grid {
       display: grid;
@@ -320,194 +440,136 @@
       gap: 8px;
       margin: 12px 0;
     }
-
     .stat {
-      background: var(--bg);
+      background: rgba(11, 14, 20, 0.6);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px;
+      border-radius: 12px;
+      padding: 9px 6px;
       text-align: center;
     }
-
-    .stat .val { font-size: 14px; font-weight: 700; display: block; }
+    .stat .val { font-size: 14px; font-weight: 800; display: block; }
     .stat .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; display: block; }
 
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .tag {
       font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 6px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      color: #d6def0;
+      color: #dbe4f5;
     }
-
-    .tag.warn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
-    .tag.good { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+    .tag.warn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
+    .tag.good { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.12); }
 
     .promo-card {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.08));
-      border: 1px solid rgba(168, 85, 247, 0.45);
-      border-radius: 10px;
-      padding: 11px;
-      margin-top: 10px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(168, 85, 247, 0.48);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-top: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-
-    .promo-card strong { font-size: 12.5px; color: #e9d5ff; display: block; }
-    .promo-card small { font-size: 11px; color: var(--muted); }
+    .promo-card strong { font-size: 12.5px; color: #f3e8ff; display: block; }
+    .promo-card small { font-size: 11px; color: #c4b5fd; }
 
     .btn {
       border: none;
-      border-radius: 9px;
-      padding: 9px 13px;
-      font-size: 12.5px;
-      font-weight: 700;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
-      transition: 0.15s;
+      transition: transform 0.12s, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-
-    .btn-primary { background: var(--accent); color: #07131e; }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-promo { background: var(--promo); color: #fff; white-space: nowrap; font-size: 11.5px; padding: 7px 10px; }
-    .btn-promo.claimed { background: var(--green); color: #06210f; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { border-color: var(--accent); }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--accent); color: #06131d; }
+    .btn-green { background: var(--green); color: #052210; }
+    .btn-promo { background: var(--promo); color: #fff; padding: 8px 12px; font-size: 12px; flex-shrink: 0; }
+    .btn-promo.claimed { background: var(--green); color: #052210; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
     .btn-full { width: 100%; }
 
-    /* Fusion bars */
     .section-title {
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 8px;
+      letter-spacing: 0.9px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .fusion-row {
-      margin-bottom: 8px;
-      font-size: 11.5px;
-    }
+    .fusion-row { margin-bottom: 9px; font-size: 11.5px; }
+    .fusion-head { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 4px; }
+    .bar-track { height: 7px; border-radius: 999px; background: rgba(11, 14, 20, 0.7); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
 
-    .fusion-head {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .bar-track {
-      height: 6px;
-      border-radius: 999px;
-      background: var(--bg);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* Vibe Check Feed */
-    .vibe-item {
-      border-top: 1px solid var(--border);
-      padding-top: 9px;
-      margin-top: 9px;
-      font-size: 12px;
-    }
-
+    .vibe-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; font-size: 12.5px; }
     .vibe-item:first-child { border-top: none; padding-top: 0; margin-top: 0; }
-    .vibe-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
-    .vibe-user { font-weight: 700; color: var(--text); }
-    .vibe-time { font-size: 10.5px; color: var(--muted); }
-    .vibe-note { color: #cbd5e1; line-height: 1.35; }
+    .vibe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .vibe-user { font-weight: 700; color: var(--text); font-size: 12px; }
+    .vibe-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .vibe-note { color: #cbd5e1; line-height: 1.4; }
 
-    /* Forms */
-    .seg-row {
+    /* Feed List */
+    .feed-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .feed-row:active { transform: scale(0.98); }
+    .feed-row.selected { border-color: var(--accent); }
+    .feed-score {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: #0b0e14;
+      flex-shrink: 0;
     }
+    .feed-meta { flex: 1; min-width: 0; }
+    .feed-meta h3 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .feed-meta p { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .seg-btn {
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .seg-btn.sel-green { border-color: var(--green); color: var(--green); background: rgba(34, 197, 94, 0.14); }
-    .seg-btn.sel-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(245, 158, 11, 0.14); }
-    .seg-btn.sel-red { border-color: var(--red); color: var(--red); background: rgba(239, 68, 68, 0.14); }
-    .seg-btn.sel-blue { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.14); }
-
-    .pick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .pick-tag {
-      padding: 5px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-
-    .pick-tag.selected {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(56, 189, 248, 0.18);
-    }
-
-    input[type="text"], select, textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      font-family: inherit;
-      margin-bottom: 10px;
-    }
-
-    /* Crawl Stops */
+    /* Crawl stops */
     .stop-row {
       display: flex;
-      gap: 10px;
+      gap: 11px;
       align-items: center;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--bg);
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(11, 14, 20, 0.58);
       border: 1px solid var(--border);
       margin-bottom: 8px;
       cursor: pointer;
     }
-
+    .stop-row:active { transform: scale(0.98); }
     .stop-num {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: var(--accent);
-      color: #07131e;
+      color: #06131d;
       font-weight: 900;
       display: grid;
       place-items: center;
@@ -515,194 +577,639 @@
       flex-shrink: 0;
     }
 
+    /* Inputs */
+    .label { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin: 10px 0 5px; }
+    input[type="text"], select {
+      width: 100%;
+      background: rgba(11, 14, 20, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+    /* Vibe Check Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 12, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 16px calc(18px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open .modal-sheet { transform: translateY(0); }
+
+    @media (min-width: 900px) {
+      .modal-backdrop { align-items: center; }
+      .modal-sheet { border-bottom: 1px solid var(--border-strong); border-radius: 22px; }
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .seg-btn {
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.65);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.sel-green { border-color: var(--green); color: var(--green); background: rgba(34, 197, 94, 0.16); }
+    .seg-btn.sel-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(245, 158, 11, 0.16); }
+    .seg-btn.sel-red { border-color: var(--red); color: var(--red); background: rgba(239, 68, 68, 0.16); }
+    .seg-btn.sel-blue { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.16); }
+
+    .pick-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .pick-tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.65);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pick-tag.selected {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    /* Native Mobile Bottom Tab Bar */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--tabbar-h) + var(--safe-bottom));
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+
+    .b-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .b-tab svg { width: 21px; height: 21px; stroke-width: 2; }
+    .b-tab.active { color: var(--accent); }
+
+    /* Mobile App Layout (< 900px) */
+    @media (max-width: 899px) {
+      .app {
+        display: block;
+      }
+
+      .desktop-tabs { display: none; }
+      .map-legend { display: none; }
+      .bottom-nav { display: grid; }
+      .sheet-handle-wrap { display: flex; }
+
+      .sheet {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+        height: 76dvh;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        border-radius: 22px 22px 0 0;
+        box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55);
+        transform: translateY(var(--sheet-y, 50dvh));
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sheet.dragging { transition: none; }
+
+      .sheet-scroll {
+        padding: 4px 14px 20px;
+      }
+
+      .map-controls {
+        bottom: auto;
+        top: calc(122px + var(--safe-top));
+        right: 12px;
+      }
+
+      .fab-wrap {
+        position: fixed;
+        right: 12px;
+        bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 178px);
+        z-index: 30;
+        transition: opacity 0.2s, transform 0.2s;
+      }
+      .fab-wrap.hide {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.85);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .fab-wrap {
+        position: absolute;
+        right: 14px;
+        bottom: 16px;
+        z-index: 18;
+      }
+      .map-controls {
+        bottom: 76px;
+        right: 14px;
+      }
+    }
+
+    /* About / Interactive Visual README */
+    .flow-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .flow-step {
+      background: rgba(11, 14, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .flow-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .flow-step strong { font-size: 12.5px; display: block; color: var(--text); }
+    .flow-step small { font-size: 11px; color: var(--muted); line-height: 1.3; display: block; }
+    .flow-arrow { text-align: center; color: var(--accent); font-size: 13px; line-height: 1; opacity: 0.75; }
+
+    .sim-row { margin-bottom: 10px; }
+    .sim-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .sim-head strong { color: var(--text); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .sim-output {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.78);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comp-item {
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+      margin-top: 9px;
+    }
+    .comp-item:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .comp-item strong { font-size: 12.5px; color: var(--text); }
+    .comp-item p { font-size: 11.5px; color: var(--muted); line-height: 1.38; margin-top: 2px; }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="brand-logo">V</div>
-      <div>
-        <h1>Vibez</h1>
-        <span>Waze for nightlife · Interactive prototype</span>
-      </div>
-    </div>
+  <div class="toast" id="toast">Vibe posted!</div>
 
-    <div class="mode-tabs" role="tablist">
-      <button class="mode-tab active" data-tab="explore">Live Map</button>
-      <button class="mode-tab" data-tab="crawl">Pub Crawl</button>
-      <button class="mode-tab" data-tab="vendor">Vendor Portal</button>
-    </div>
+  <div class="app">
+    <!-- Full-Screen Interactive Map -->
+    <section class="map-stage" id="map-stage">
+      <div class="top-overlay">
+        <div class="top-bar">
+          <div class="brand">
+            <div class="brand-logo">V</div>
+            <div class="brand-text">
+              <h1>Vibez</h1>
+              <span id="header-sub">Valley Precinct · 6 live spots</span>
+            </div>
+          </div>
+          <span class="xp-pill" id="xp-display">140 XP</span>
+        </div>
 
-    <div class="header-meta">
-      <span class="xp-pill" id="xp-display">Viber Scout · 140 XP</span>
-    </div>
-  </header>
-
-  <main>
-    <!-- Map Column -->
-    <section class="map-stage">
-      <div class="filter-bar">
-        <button class="chip active" data-filter="all">All Venues</button>
-        <button class="chip" data-filter="green"><span class="dot green"></span>Buzzing</button>
-        <button class="chip" data-filter="yellow"><span class="dot yellow"></span>Warming / Mid</button>
-        <button class="chip" data-filter="red"><span class="dot red"></span>Dead / Long Wait</button>
-        <button class="chip" data-filter="promo"><span class="dot promo"></span>Live Promos</button>
+        <div class="filter-bar">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="green"><span class="dot green"></span>Buzzing</button>
+          <button class="chip" data-filter="yellow"><span class="dot yellow"></span>Warming</button>
+          <button class="chip" data-filter="red"><span class="dot red"></span>Skip / Wait</button>
+          <button class="chip" data-filter="promo"><span class="dot promo"></span>Promos</button>
+        </div>
       </div>
 
-      <div class="map-viewport">
-        <div class="map-toast" id="toast">Vibe check posted!</div>
-        <svg id="city-map" viewBox="0 0 800 540" preserveAspectRatio="xMidYMid slice">
-          <!-- City Blocks -->
-          <rect x="0" y="0" width="800" height="540" fill="#0d121c" />
-          <rect class="block-fill" x="45" y="40" width="160" height="125" rx="8" />
-          <rect class="block-fill" x="245" y="40" width="165" height="125" rx="8" />
-          <rect class="block-fill" x="450" y="40" width="145" height="125" rx="8" />
-          <rect class="park-fill" x="630" y="40" width="130" height="125" rx="14" />
+      <svg id="city-map" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice">
+        <g id="map-camera">
+          <rect x="-400" y="-400" width="1600" height="1400" fill="#0d121c" />
+          <rect class="block-fill" x="45" y="40" width="160" height="125" rx="10" />
+          <rect class="block-fill" x="245" y="40" width="165" height="125" rx="10" />
+          <rect class="block-fill" x="450" y="40" width="145" height="125" rx="10" />
+          <rect class="park-fill" x="630" y="40" width="130" height="125" rx="16" />
 
-          <rect class="block-fill" x="45" y="205" width="160" height="145" rx="8" />
-          <rect class="block-fill" x="245" y="205" width="165" height="145" rx="8" />
-          <rect class="block-fill" x="450" y="205" width="145" height="145" rx="8" />
-          <rect class="block-fill" x="630" y="205" width="130" height="145" rx="8" />
+          <rect class="block-fill" x="45" y="205" width="160" height="145" rx="10" />
+          <rect class="block-fill" x="245" y="205" width="165" height="145" rx="10" />
+          <rect class="block-fill" x="450" y="205" width="145" height="145" rx="10" />
+          <rect class="block-fill" x="630" y="205" width="130" height="145" rx="10" />
 
-          <rect class="block-fill" x="45" y="390" width="160" height="115" rx="8" />
-          <rect class="block-fill" x="245" y="390" width="165" height="115" rx="8" />
-          <rect class="block-fill" x="450" y="390" width="310" height="115" rx="8" />
+          <rect class="block-fill" x="45" y="390" width="160" height="125" rx="10" />
+          <rect class="block-fill" x="245" y="390" width="165" height="125" rx="10" />
+          <rect class="block-fill" x="450" y="390" width="310" height="125" rx="10" />
 
           <!-- Roads -->
-          <line class="road-major" x1="0" y1="185" x2="800" y2="185" />
-          <line class="road-major-center" x1="0" y1="185" x2="800" y2="185" />
-          <line class="road-major" x1="0" y1="370" x2="800" y2="370" />
-          <line class="road-major-center" x1="0" y1="370" x2="800" y2="370" />
-          <line class="road-major" x1="225" y1="0" x2="225" y2="540" />
-          <line class="road-major-center" x1="225" y1="0" x2="225" y2="540" />
-          <line class="road-major" x1="430" y1="0" x2="430" y2="540" />
-          <line class="road-major-center" x1="430" y1="0" x2="430" y2="540" />
-          <line class="road-minor" x1="612" y1="0" x2="612" y2="540" />
+          <line class="road-major" x1="-200" y1="185" x2="1000" y2="185" />
+          <line class="road-major-center" x1="-200" y1="185" x2="1000" y2="185" />
+          <line class="road-major" x1="-200" y1="370" x2="1000" y2="370" />
+          <line class="road-major-center" x1="-200" y1="370" x2="1000" y2="370" />
+          <line class="road-major" x1="225" y1="-200" x2="225" y2="760" />
+          <line class="road-major-center" x1="225" y1="-200" x2="225" y2="760" />
+          <line class="road-major" x1="430" y1="-200" x2="430" y2="760" />
+          <line class="road-major-center" x1="430" y1="-200" x2="430" y2="760" />
+          <line class="road-minor" x1="612" y1="-200" x2="612" y2="760" />
 
           <!-- Labels -->
-          <text class="district-label" x="260" y="290">Entertainment</text>
-          <text class="district-label" x="280" y="314">Precinct</text>
+          <text class="district-label" x="258" y="278">Fortitude</text>
+          <text class="district-label" x="278" y="303">Valley</text>
           <text class="street-label" x="62" y="180">Brunswick Mall</text>
           <text class="street-label" x="468" y="365">Wickham Strip</text>
           <text class="street-label" x="217" y="120" transform="rotate(-90 217 120)">Ann St</text>
-          <text class="street-label" x="665" y="108">Square</text>
+          <text class="street-label" x="664" y="108">Plaza</text>
 
-          <!-- Dynamic Crawl Route -->
+          <!-- User "You are here" marker -->
+          <g id="user-location">
+            <circle class="user-dot-ring" cx="225" cy="370" r="14" fill="#38bdf8" opacity="0.35" />
+            <circle cx="225" cy="370" r="7.5" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5" />
+          </g>
+
+          <!-- Dynamic Crawl Route & Pins -->
           <g id="crawl-layer"></g>
-
-          <!-- Dynamic Pins -->
           <g id="pins-layer"></g>
-        </svg>
+        </g>
+      </svg>
 
-        <div class="map-legend">
-          <span><span class="dot green"></span>Go Now (70–100)</span>
-          <span><span class="dot yellow"></span>Mixed / Warming (45–69)</span>
-          <span><span class="dot red"></span>Skip / Dead / Long Wait (&lt;45)</span>
-          <span><span class="dot promo"></span>Promo Active</span>
-        </div>
+      <!-- Map Controls -->
+      <div class="map-controls">
+        <button class="map-btn" id="zoom-in" aria-label="Zoom in">+</button>
+        <button class="map-btn" id="zoom-out" aria-label="Zoom out">−</button>
+        <button class="map-btn" id="recenter" aria-label="Recenter map" title="Recenter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="6"></line>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="6" y2="12"></line>
+            <line x1="18" y1="12" x2="22" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="map-legend">
+        <span><span class="dot green"></span>Go (70+)</span>
+        <span><span class="dot yellow"></span>Mixed (45–69)</span>
+        <span><span class="dot red"></span>Skip (&lt;45)</span>
+        <span><span class="dot promo"></span>Promo</span>
       </div>
     </section>
 
-    <!-- Sidebar -->
-    <aside>
-      <!-- Explore Tab -->
-      <div id="panel-explore">
-        <div class="card" id="venue-detail"></div>
+    <!-- Floating Drop Vibe FAB -->
+    <div class="fab-wrap" id="fab-wrap">
+      <button class="fab-vibe" id="open-vibe-modal">
+        <span>+</span> Drop Vibe
+      </button>
+    </div>
 
-        <div class="card" style="margin-top: 12px;">
-          <div class="section-title">
-            <span>Drop a Live Vibe Check</span>
-            <span style="color: var(--accent);">+25 XP</span>
-          </div>
-          <div class="seg-row" id="vibe-status-picker">
-            <button class="seg-btn sel-green" data-val="green">🟢 Buzzing</button>
-            <button class="seg-btn" data-val="yellow">🟡 Mid / OK</button>
-            <button class="seg-btn" data-val="red">🔴 Dead / Skip</button>
-          </div>
-          <div class="seg-row" id="music-picker">
-            <button class="seg-btn sel-blue" data-val="Awesome">🎵 Awesome</button>
-            <button class="seg-btn" data-val="Mid">🎧 Mid</button>
-            <button class="seg-btn" data-val="Skip">🔇 Skip</button>
-          </div>
-          <div class="pick-tags" id="tag-picker">
-            <button class="pick-tag" data-tag="Good Ratio">Good Ratio</button>
-            <button class="pick-tag" data-tag="Sausage Fest">Sausage Fest</button>
-            <button class="pick-tag" data-tag="Live DJ">Live DJ</button>
-            <button class="pick-tag" data-tag="Long Line">Long Line</button>
-            <button class="pick-tag" data-tag="No Cover">No Cover</button>
-            <button class="pick-tag" data-tag="Chill Crowd">Chill Crowd</button>
-            <button class="pick-tag" data-tag="Packed Floor">Packed Floor</button>
-          </div>
-          <input type="text" id="vibe-note" placeholder="Quick note (e.g. '10 min line, DJ killing it')" maxlength="90" />
-          <button class="btn btn-primary btn-full" id="submit-vibe">Post Vibe to Live Map</button>
-        </div>
+    <!-- Right Panel (Desktop) / Draggable Bottom Sheet (Mobile) -->
+    <aside class="sheet" id="sheet">
+      <div class="sheet-handle-wrap" id="sheet-handle">
+        <div class="sheet-handle"></div>
       </div>
 
-      <!-- Pub Crawl Tab -->
-      <div id="panel-crawl" class="hidden">
-        <div class="card">
-          <div class="section-title">
-            <span>Smart Pub Crawl Builder</span>
-            <span style="color: var(--accent);">3 Stops</span>
-          </div>
-          <p style="font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 12px;">
-            Automatically chains live venues using current R/Y/G vibe score, walking distance, music rating, and active promos.
-          </p>
-          <label style="font-size: 11px; color: var(--muted); display:block; margin-bottom: 4px;">Pick tonight's mode</label>
-          <select id="crawl-mode">
-            <option value="balanced">Balanced Night (Warmup → Peak → Late)</option>
-            <option value="dance">Peak Dance &amp; High Energy</option>
-            <option value="chill">Chill Pubs &amp; Craft Drinks</option>
-            <option value="promo">Promo Hunt (Best Specials)</option>
-          </select>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" style="flex:1;" id="build-crawl">Build Crawl Route</button>
-            <button class="btn btn-outline" id="clear-crawl">Clear</button>
-          </div>
-        </div>
-        <div class="card" style="margin-top: 12px;" id="crawl-results">
-          <div class="section-title"><span>Route Plan</span></div>
-          <p style="font-size: 12px; color: var(--muted);">Click <strong>Build Crawl Route</strong> to light up the shortest high-vibe path on the map.</p>
-        </div>
+      <div class="desktop-tabs">
+        <button class="d-tab active" data-tab="explore">Map</button>
+        <button class="d-tab" data-tab="feed">Feed</button>
+        <button class="d-tab" data-tab="crawl">Crawl</button>
+        <button class="d-tab" data-tab="vendor">Vendor</button>
+        <button class="d-tab" data-tab="about">About</button>
       </div>
 
-      <!-- Vendor Portal Tab -->
-      <div id="panel-vendor" class="hidden">
-        <div class="card">
-          <div class="section-title">
-            <span>Paired Vendor Switchboard</span>
-            <span style="color: var(--promo);">Live Preview</span>
+      <div class="sheet-scroll" id="sheet-scroll">
+        <!-- Explore / Venue Details -->
+        <div id="panel-explore"></div>
+
+        <!-- Live Ranked Feed -->
+        <div id="panel-feed" class="hidden"></div>
+
+        <!-- Pub Crawl Builder -->
+        <div id="panel-crawl" class="hidden">
+          <div class="card">
+            <div class="section-title">
+              <span>Smart Pub Crawl Builder</span>
+              <span style="color: var(--accent);">3 Stops</span>
+            </div>
+            <p style="font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-bottom: 10px;">
+              Chains live venues using R/Y/G vibe score, walking time, music quality, and active promos.
+            </p>
+            <label class="label" for="crawl-mode">Tonight's vibe</label>
+            <select id="crawl-mode">
+              <option value="balanced">Balanced (Warmup → Peak → Late)</option>
+              <option value="dance">Peak Dance &amp; High Energy</option>
+              <option value="chill">Chill Pubs &amp; Cocktails</option>
+              <option value="promo">Promo Hunt (Best Specials)</option>
+            </select>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="btn btn-primary" style="flex:1;" id="build-crawl">Build Crawl Route</button>
+              <button class="btn btn-outline" id="clear-crawl">Clear</button>
+            </div>
           </div>
-          <p style="font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 10px;">
-            Venues claim their pin to publish instant promotions and confirm door wait times. Updates appear immediately on the map.
-          </p>
-          <label style="font-size: 11px; color: var(--muted); display:block; margin-bottom: 4px;">Select your venue</label>
-          <select id="vendor-venue"></select>
 
-          <label style="font-size: 11px; color: var(--muted); display:block; margin-bottom: 4px;">Door wait time (mins)</label>
-          <select id="vendor-wait">
-            <option value="0">Walk straight in (0 min)</option>
-            <option value="5">Short queue (~5 min)</option>
-            <option value="15">Steady queue (~15 min)</option>
-            <option value="35">Heavy queue (~35+ min)</option>
-          </select>
-
-          <label style="font-size: 11px; color: var(--muted); display:block; margin-bottom: 4px;">Live Promo Headline</label>
-          <input type="text" id="vendor-promo-text" placeholder="e.g. 2-for-1 Espresso Martinis till 11 PM" />
-
-          <button class="btn btn-promo btn-full" style="padding: 10px;" id="push-vendor-update">Push Live to Map</button>
+          <div class="card" style="margin-top:12px;" id="crawl-results">
+            <div class="section-title"><span>Route Plan</span></div>
+            <p style="font-size:12.5px; color:var(--muted);">Tap <strong>Build Crawl Route</strong> to animate the best walking route across the map.</p>
+          </div>
         </div>
 
-        <div class="card" style="margin-top: 12px;">
-          <div class="section-title"><span>Data Privacy &amp; API Reality</span></div>
-          <p style="font-size: 12px; color: var(--muted); line-height: 1.45;">
-            Baseline crowd curves come from <strong>hourly forecasts</strong> (e.g. BestTime.app) because Google’s official Places API does not expose live Popular Times. Demographics are aggregated &amp; anonymized from recent check-ins—never individual location tracking.
-          </p>
+        <!-- Vendor Portal -->
+        <div id="panel-vendor" class="hidden">
+          <div class="card">
+            <div class="section-title">
+              <span>Paired Vendor Switchboard</span>
+              <span style="color: var(--promo);">Live</span>
+            </div>
+            <p style="font-size: 12.5px; color: var(--muted); line-height: 1.45;">
+              Venues claim their pin to publish instant promotions and confirm door wait times right onto the map.
+            </p>
+            <label class="label" for="vendor-venue">Venue</label>
+            <select id="vendor-venue"></select>
+
+            <label class="label" for="vendor-wait">Door wait</label>
+            <select id="vendor-wait">
+              <option value="0">Walk straight in (0 min)</option>
+              <option value="5">Short queue (~5 min)</option>
+              <option value="15">Steady queue (~15 min)</option>
+              <option value="35">Heavy queue (~35+ min)</option>
+            </select>
+
+            <label class="label" for="vendor-promo-text">Live Promo Headline</label>
+            <input type="text" id="vendor-promo-text" placeholder="e.g. 2-for-1 Martinis till 11 PM" />
+
+            <button class="btn btn-promo btn-full" style="margin-top:12px; padding:12px; font-size:13px;" id="push-vendor-update">Push Live to Map</button>
+          </div>
+
+          <div class="card" style="margin-top:12px;">
+            <div class="section-title"><span>Signal &amp; Privacy Note</span></div>
+            <p style="font-size: 12px; color: var(--muted); line-height: 1.45;">
+              Baseline curves come from hourly forecasts (e.g. BestTime.app) because Google’s official Places API omits live Popular Times. Demographics are aggregated &amp; anonymized from opt-in check-ins.
+            </p>
+          </div>
+        </div>
+
+        <!-- About / Interactive Visual README -->
+        <div id="panel-about" class="hidden">
+          <div class="card">
+            <div class="section-title">
+              <span>About Vibez</span>
+              <span style="color: var(--accent);">Interactive README</span>
+            </div>
+            <p style="font-size:13px; color:var(--text); font-weight:700; line-height:1.35; margin-bottom:6px;">
+              Waze for nightlife — know where it’s buzzing before you walk in.
+            </p>
+            <p style="font-size:12px; color:var(--muted); line-height:1.45;">
+              One glanceable <strong style="color:var(--green);">Green</strong> / <strong style="color:var(--yellow);">Yellow</strong> / <strong style="color:var(--red);">Red</strong> map built for unfamiliar party precincts. Fast 2-tap check-ins surface music quality, door waits, crowd ratio tags, promos, and smart pub-crawl routes.
+            </p>
+          </div>
+
+          <!-- Interactive Signal Fusion Simulator -->
+          <div class="card" style="margin-top:12px;">
+            <div class="section-title">
+              <span>Try the Vibe Fusion Engine</span>
+              <span style="color:var(--accent);">Interactive</span>
+            </div>
+            <div class="sim-row">
+              <div class="sim-head"><span>Live Viberz Score (55%)</span><strong id="sim-viber-val">82</strong></div>
+              <input type="range" id="sim-viber" min="0" max="100" value="82" />
+            </div>
+            <div class="sim-row">
+              <div class="sim-head"><span>Baseline Forecast (25%)</span><strong id="sim-base-val">70</strong></div>
+              <input type="range" id="sim-base" min="0" max="100" value="70" />
+            </div>
+            <div class="sim-row">
+              <div class="sim-head"><span>Vendor Door Ping (20%)</span><strong id="sim-vendor-val">75</strong></div>
+              <input type="range" id="sim-vendor" min="0" max="100" value="75" />
+            </div>
+            <div class="sim-row" style="margin-bottom:4px;">
+              <div class="sim-head"><span>Door Wait Penalty</span><strong id="sim-wait-val">5 min</strong></div>
+              <input type="range" id="sim-wait" min="0" max="45" value="5" />
+            </div>
+            <div class="sim-output" id="sim-output">
+              <div>
+                <span class="status-badge green" id="sim-badge">Go Now</span>
+                <div style="font-size:11px; color:var(--muted); margin-top:4px;" id="sim-formula">0.55×82 + 0.25×70 + 0.20×75 − 0</div>
+              </div>
+              <div class="score-num" id="sim-score" style="color:var(--green);">78</div>
+            </div>
+          </div>
+
+          <!-- Visual Architecture Flow -->
+          <div class="card" style="margin-top:12px;">
+            <div class="section-title"><span>How the Guts Work</span></div>
+            <div class="flow-diagram">
+              <div class="flow-step">
+                <div class="flow-icon">📡</div>
+                <div><strong>1. Signal Sources</strong><small>2-tap Viberz check-ins, paired vendor door pings, Google Places logistics &amp; hourly forecasts.</small></div>
+              </div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">
+                <div class="flow-icon">⚡</div>
+                <div><strong>2. Anti-Spam &amp; Time Decay</strong><small>Recent reports weigh highest (half-life ~35–45m) so stale vibes fade out automatically.</small></div>
+              </div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">
+                <div class="flow-icon">🗺️</div>
+                <div><strong>3. Live Map &amp; Crawl Router</strong><small>Pushes R/Y/G pin flips over WebSockets and chains the shortest high-vibe walking crawl.</small></div>
+              </div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">
+                <div class="flow-icon">🟣</div>
+                <div><strong>4. Vendor Promo Loop</strong><small>Check-ins earn XP &amp; unlock drink/entry passes from paired venues — solving cold start.</small></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Maps Catch -->
+          <div class="card" style="margin-top:12px;">
+            <div class="section-title"><span>The Google Maps Catch</span></div>
+            <p style="font-size:12px; color:var(--muted); line-height:1.45;">
+              ✅ <strong>Official Places API:</strong> hours, address, category &amp; walking ETA.<br/>
+              ❌ <strong>Live "Popular Times":</strong> <em>not</em> exposed via official API.<br/>
+              💡 <strong>Vibez Fix:</strong> blend hourly forecasts (e.g. BestTime.app) with real Viberz &amp; door-staff pings so the map is never blank.
+            </p>
+          </div>
+
+          <!-- Competitive Landscape -->
+          <div class="card" style="margin-top:12px;">
+            <div class="section-title"><span>Competition Snapshot</span></div>
+            <div class="comp-item">
+              <strong>LINES (AU &amp; UK)</strong>
+              <p>Closest local rival (BNE/SYD/MEL/LDN). Video-feed &amp; event focused; Vibez wins on instant R/Y/G glanceability &amp; crawl routing.</p>
+            </div>
+            <div class="comp-item">
+              <strong>Moves / LITSCAN / Crowd</strong>
+              <p>Crowd counts, heatmaps &amp; 24h clips. Vibez focuses on low-friction structured tags (<em>Awesome Music</em>, <em>Sausage Fest</em>) + vendor promos.</p>
+            </div>
+            <div class="comp-item">
+              <strong>Google Maps &amp; Snap Map</strong>
+              <p>Huge reach, zero nightlife structure — no music ratings, ratio tags, or pub crawl builder.</p>
+            </div>
+            <a href="https://github.com/Trentan/vibez" target="_blank" rel="noopener" class="btn btn-outline btn-full" style="margin-top:12px; text-decoration:none; font-size:12.5px;">View Full README &amp; Diagrams on GitHub ↗</a>
+          </div>
         </div>
       </div>
     </aside>
-  </main>
+  </div>
+
+  <!-- Native Mobile Bottom Tab Bar -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="b-tab active" data-tab="explore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </svg>
+      <span>Map</span>
+    </button>
+    <button class="b-tab" data-tab="feed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <circle cx="4" cy="6" r="1"></circle>
+        <circle cx="4" cy="12" r="1"></circle>
+        <circle cx="4" cy="18" r="1"></circle>
+      </svg>
+      <span>Live Feed</span>
+    </button>
+    <button class="b-tab" data-tab="crawl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3"></circle>
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+        <circle cx="18" cy="5" r="3"></circle>
+      </svg>
+      <span>Crawl</span>
+    </button>
+    <button class="b-tab" data-tab="vendor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Vendor</span>
+    </button>
+    <button class="b-tab" data-tab="about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span>About</span>
+    </button>
+  </nav>
+
+  <!-- 2-Tap Vibe Check Modal Sheet -->
+  <div class="modal-backdrop" id="vibe-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:center; margin-bottom:10px;">
+        <div class="sheet-handle"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <div style="font-size:16px; font-weight:900;">Drop a Vibe Check</div>
+          <div style="font-size:12px; color:var(--muted);" id="modal-venue-name">The Neon Loft · +25 XP</div>
+        </div>
+        <button class="btn btn-outline" style="padding:6px 10px; font-size:12px;" id="close-vibe-modal">Close</button>
+      </div>
+
+      <div class="section-title" style="margin-bottom:6px;"><span>Overall Vibe</span></div>
+      <div class="seg-row" id="vibe-status-picker">
+        <button class="seg-btn sel-green" data-val="green">🟢 Buzzing</button>
+        <button class="seg-btn" data-val="yellow">🟡 Mid / OK</button>
+        <button class="seg-btn" data-val="red">🔴 Dead / Skip</button>
+      </div>
+
+      <div class="section-title" style="margin-bottom:6px;"><span>Music Right Now</span></div>
+      <div class="seg-row" id="music-picker">
+        <button class="seg-btn sel-blue" data-val="Awesome">🎵 Awesome</button>
+        <button class="seg-btn" data-val="Mid">🎧 Mid</button>
+        <button class="seg-btn" data-val="Skip">🔇 Skip</button>
+      </div>
+
+      <div class="section-title" style="margin-bottom:6px;"><span>Quick Tags</span></div>
+      <div class="pick-tags" id="tag-picker">
+        <button class="pick-tag" data-tag="Good Ratio">Good Ratio</button>
+        <button class="pick-tag" data-tag="Sausage Fest">Sausage Fest</button>
+        <button class="pick-tag" data-tag="Live DJ">Live DJ</button>
+        <button class="pick-tag" data-tag="Long Line">Long Line</button>
+        <button class="pick-tag" data-tag="No Cover">No Cover</button>
+        <button class="pick-tag" data-tag="Chill Crowd">Chill Crowd</button>
+        <button class="pick-tag" data-tag="Packed Floor">Packed Floor</button>
+      </div>
+
+      <input type="text" id="vibe-note" placeholder="Optional note (e.g. '10m line, DJ killing it')" maxlength="90" style="margin-bottom:12px;" />
+      <button class="btn btn-green btn-full" style="padding:13px; font-size:14px;" id="submit-vibe">Post Live Vibe (+25 XP)</button>
+    </div>
+  </div>
 
   <script>
     const venues = [
@@ -710,6 +1217,7 @@
         id: "neon-loft",
         name: "The Neon Loft",
         category: "Rooftop Club",
+        distance: "240m",
         x: 155, y: 125,
         attendance: 84,
         waitMins: 8,
@@ -729,6 +1237,7 @@
         id: "brass-tap",
         name: "Brass & Barrel",
         category: "Craft Pub",
+        distance: "310m",
         x: 328, y: 132,
         attendance: 62,
         waitMins: 0,
@@ -747,6 +1256,7 @@
         id: "velvet-sub",
         name: "Velvet Basement",
         category: "Underground Club",
+        distance: "380m",
         x: 525, y: 270,
         attendance: 92,
         waitMins: 28,
@@ -766,6 +1276,7 @@
         id: "palm-courtyard",
         name: "Palm Courtyard",
         category: "Beer Garden & DJs",
+        distance: "140m",
         x: 315, y: 428,
         attendance: 76,
         waitMins: 4,
@@ -784,10 +1295,11 @@
         id: "copper-owl",
         name: "The Copper Owl",
         category: "Cocktail Lounge",
+        distance: "510m",
         x: 690, y: 275,
         attendance: 48,
         waitMins: 0,
-        demographic: "26–42 · Couples & Small Groups",
+        demographic: "26–42 · Couples & Groups",
         music: "Awesome",
         hours: "Open till 1:30 AM",
         baselineScore: 54,
@@ -802,6 +1314,7 @@
         id: "rusty-anchor",
         name: "Rusty Anchor",
         category: "Dive Bar",
+        distance: "190m",
         x: 132, y: 425,
         attendance: 24,
         waitMins: 0,
@@ -821,50 +1334,166 @@
     const scoreMap = { green: 86, yellow: 58, red: 28 };
     let selectedId = "neon-loft";
     let activeFilter = "all";
+    let activeTab = "explore";
     let crawlStops = [];
     let xp = 140;
 
-    // Form state
+    // Vibe modal state
     let formStatus = "green";
     let formMusic = "Awesome";
     let formTags = new Set();
+
+    // Map camera state (pan + zoom)
+    let cam = { x: 0, y: 0, scale: 1 };
+    const isMobile = () => window.matchMedia("(max-width: 899px)").matches;
+
+    function haptic(ms = 12) {
+      if (navigator.vibrate) try { navigator.vibrate(ms); } catch {}
+    }
 
     function computeVenueStats(v) {
       const recent = v.reports.slice(0, 4);
       const viberAvg = recent.length
         ? Math.round(recent.reduce((sum, r) => sum + scoreMap[r.status], 0) / recent.length)
         : v.baselineScore;
-
       const waitPenalty = v.waitMins >= 25 ? 18 : v.waitMins >= 15 ? 8 : 0;
       const wViber = recent.length >= 2 ? 0.65 : recent.length === 1 ? 0.45 : 0;
       const wVendor = 0.2;
       const wBase = 1 - wViber - wVendor;
-
       const score = Math.max(8, Math.min(99, Math.round(viberAvg * wViber + v.vendorBoost * wVendor + v.baselineScore * wBase - waitPenalty)));
       const color = score >= 70 ? "green" : score >= 45 ? "yellow" : "red";
-      const label = color === "green" ? "Go Now" : color === "yellow" ? "Warming / Mixed" : "Skip / Rough Wait";
-
+      const label = color === "green" ? "Go Now" : color === "yellow" ? "Warming / Mid" : "Skip / Wait";
       return { score, color, label, viberAvg, wViber, wVendor, wBase };
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function statusHex(color) {
       return color === "green" ? "#22c55e" : color === "yellow" ? "#f59e0b" : "#ef4444";
     }
 
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    // Bottom sheet snap control (mobile)
+    const sheetEl = document.getElementById("sheet");
+    const fabWrap = document.getElementById("fab-wrap");
+    let sheetSnap = "peek"; // peek | half | full
+
+    function getSnapOffset(snap) {
+      const h = sheetEl.getBoundingClientRect().height || window.innerHeight * 0.76;
+      if (snap === "full") return 0;
+      if (snap === "half") return Math.round(h * 0.36);
+      return Math.max(0, h - 166); // peek height
+    }
+
+    function setSheetSnap(snap) {
+      sheetSnap = snap;
+      if (!isMobile()) {
+        fabWrap.classList.remove("hide");
+        return;
+      }
+      sheetEl.classList.remove("dragging");
+      sheetEl.style.setProperty("--sheet-y", `${getSnapOffset(snap)}px`);
+      fabWrap.classList.toggle("hide", snap !== "peek" || activeTab !== "explore");
+    }
+
+    // Drag gesture on sheet handle
+    let dragStartY = 0, dragStartOffset = 0, draggingSheet = false, draggedDist = 0;
+    const handle = document.getElementById("sheet-handle");
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (!isMobile()) return;
+      draggingSheet = true;
+      draggedDist = 0;
+      dragStartY = e.clientY;
+      dragStartOffset = getSnapOffset(sheetSnap);
+      sheetEl.classList.add("dragging");
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+      if (!draggingSheet) return;
+      const dy = e.clientY - dragStartY;
+      draggedDist = Math.abs(dy);
+      const maxOff = getSnapOffset("peek");
+      const next = Math.max(0, Math.min(maxOff, dragStartOffset + dy));
+      sheetEl.style.setProperty("--sheet-y", `${next}px`);
+    });
+
+    handle.addEventListener("pointerup", (e) => {
+      if (!draggingSheet) return;
+      draggingSheet = false;
+      sheetEl.classList.remove("dragging");
+      const dy = e.clientY - dragStartY;
+      if (draggedDist < 8) {
+        // Simple tap cycles peek -> half -> full -> peek
+        setSheetSnap(sheetSnap === "peek" ? "half" : sheetSnap === "half" ? "full" : "peek");
+        haptic(8);
+        return;
+      }
+      const cur = Math.max(0, Math.min(getSnapOffset("peek"), dragStartOffset + dy));
+      const dFull = Math.abs(cur - getSnapOffset("full"));
+      const dHalf = Math.abs(cur - getSnapOffset("half"));
+      const dPeek = Math.abs(cur - getSnapOffset("peek"));
+      const min = Math.min(dFull, dHalf, dPeek);
+      setSheetSnap(min === dFull ? "full" : min === dHalf ? "half" : "peek");
+    });
+
+    // Map Pan & Zoom
+    const svg = document.getElementById("city-map");
+    const camEl = document.getElementById("map-camera");
+
+    function applyCamera() {
+      camEl.setAttribute("transform", `translate(${cam.x}, ${cam.y}) scale(${cam.scale})`);
+    }
+
+    function resetCamera() {
+      cam = { x: 0, y: 0, scale: 1 };
+      applyCamera();
+    }
+
+    function zoomBy(factor) {
+      const next = Math.max(0.75, Math.min(2.2, cam.scale * factor));
+      const cx = 400, cy = 280;
+      cam.x = cx - (cx - cam.x) * (next / cam.scale);
+      cam.y = cy - (cy - cam.y) * (next / cam.scale);
+      cam.scale = next;
+      applyCamera();
+    }
+
+    document.getElementById("zoom-in").addEventListener("click", () => { zoomBy(1.2); haptic(6); });
+    document.getElementById("zoom-out").addEventListener("click", () => { zoomBy(0.83); haptic(6); });
+    document.getElementById("recenter").addEventListener("click", () => { resetCamera(); haptic(10); showToast("Map recentered on you"); });
+
+    let panActive = false, panStart = { x: 0, y: 0, cx: 0, cy: 0 };
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".venue-pin")) return;
+      panActive = true;
+      panStart = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!panActive) return;
+      const rect = svg.getBoundingClientRect();
+      const ratio = 800 / Math.max(rect.width, 1);
+      cam.x = Math.max(-260, Math.min(260, panStart.cx + (e.clientX - panStart.x) * ratio));
+      cam.y = Math.max(-200, Math.min(200, panStart.cy + (e.clientY - panStart.y) * ratio));
+      applyCamera();
+    });
+    svg.addEventListener("pointerup", () => { panActive = false; });
+
+    // Render Map
     function renderMap() {
       const pinsLayer = document.getElementById("pins-layer");
       const crawlLayer = document.getElementById("crawl-layer");
       pinsLayer.innerHTML = "";
       crawlLayer.innerHTML = "";
 
-      // Draw crawl route path
       if (crawlStops.length >= 2) {
         const pts = crawlStops.map(id => {
           const v = venues.find(x => x.id === id);
@@ -876,32 +1505,49 @@
         crawlLayer.appendChild(line);
       }
 
+      let visibleCount = 0;
       venues.forEach(v => {
         const st = computeVenueStats(v);
         if (activeFilter === "green" && st.color !== "green") return;
         if (activeFilter === "yellow" && st.color !== "yellow") return;
         if (activeFilter === "red" && st.color !== "red") return;
         if (activeFilter === "promo" && !v.promo) return;
+        visibleCount++;
 
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
         g.setAttribute("class", "venue-pin");
-        g.addEventListener("click", () => {
+        g.addEventListener("click", (ev) => {
+          ev.stopPropagation();
           selectedId = v.id;
+          haptic(10);
           renderMap();
           renderDetail();
+          renderFeed();
+          if (isMobile()) {
+            switchTab("explore");
+            setSheetSnap("peek");
+          }
         });
 
         const col = statusHex(st.color);
         const isSel = v.id === selectedId;
         const stopIdx = crawlStops.indexOf(v.id);
 
+        // Generous invisible touch target for mobile thumbs
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hit.setAttribute("cx", v.x);
+        hit.setAttribute("cy", v.y);
+        hit.setAttribute("r", 30);
+        hit.setAttribute("fill", "transparent");
+        g.appendChild(hit);
+
         if (st.color === "green" || isSel) {
           const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
           pulse.setAttribute("cx", v.x);
           pulse.setAttribute("cy", v.y);
-          pulse.setAttribute("r", isSel ? 22 : 17);
+          pulse.setAttribute("r", isSel ? 24 : 18);
           pulse.setAttribute("fill", isSel ? "#38bdf8" : col);
-          pulse.setAttribute("opacity", "0.3");
+          pulse.setAttribute("opacity", "0.32");
           pulse.setAttribute("class", "pulse-ring");
           g.appendChild(pulse);
         }
@@ -909,7 +1555,7 @@
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle.setAttribute("cx", v.x);
         circle.setAttribute("cy", v.y);
-        circle.setAttribute("r", isSel ? 18 : 15);
+        circle.setAttribute("r", isSel ? 20 : 17);
         circle.setAttribute("fill", col);
         circle.setAttribute("stroke", isSel ? "#ffffff" : "#0b0e14");
         circle.setAttribute("stroke-width", isSel ? "3.5" : "2.5");
@@ -920,38 +1566,38 @@
         text.setAttribute("y", v.y + 4.5);
         text.setAttribute("text-anchor", "middle");
         text.setAttribute("fill", "#0b0e14");
-        text.setAttribute("font-size", "11");
+        text.setAttribute("font-size", "12");
         text.setAttribute("font-weight", "900");
         text.textContent = stopIdx >= 0 ? `#${stopIdx + 1}` : st.score;
         g.appendChild(text);
 
         if (v.promo) {
           const pDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          pDot.setAttribute("cx", v.x + 12);
-          pDot.setAttribute("cy", v.y - 12);
-          pDot.setAttribute("r", "6");
+          pDot.setAttribute("cx", v.x + 14);
+          pDot.setAttribute("cy", v.y - 13);
+          pDot.setAttribute("r", "6.5");
           pDot.setAttribute("fill", "#a855f7");
           pDot.setAttribute("stroke", "#0b0e14");
-          pDot.setAttribute("stroke-width", "1.5");
+          pDot.setAttribute("stroke-width", "1.8");
           g.appendChild(pDot);
         }
 
+        const w = v.name.length * 6.5 + 16;
         const labelBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        const w = v.name.length * 6.5 + 14;
         labelBg.setAttribute("x", v.x - w / 2);
-        labelBg.setAttribute("y", v.y + 21);
+        labelBg.setAttribute("y", v.y + 24);
         labelBg.setAttribute("width", w);
-        labelBg.setAttribute("height", 19);
-        labelBg.setAttribute("rx", 6);
-        labelBg.setAttribute("fill", "rgba(11,14,20,0.88)");
-        labelBg.setAttribute("stroke", isSel ? "#38bdf8" : "#252f42");
+        labelBg.setAttribute("height", 20);
+        labelBg.setAttribute("rx", 7);
+        labelBg.setAttribute("fill", "rgba(11,14,20,0.9)");
+        labelBg.setAttribute("stroke", isSel ? "#38bdf8" : "rgba(148,163,184,0.28)");
         g.appendChild(labelBg);
 
         const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
         lbl.setAttribute("x", v.x);
-        lbl.setAttribute("y", v.y + 34);
+        lbl.setAttribute("y", v.y + 37.5);
         lbl.setAttribute("text-anchor", "middle");
-        lbl.setAttribute("fill", "#eef2ff");
+        lbl.setAttribute("fill", "#f1f5f9");
         lbl.setAttribute("font-size", "10.5");
         lbl.setAttribute("font-weight", "700");
         lbl.textContent = v.name;
@@ -959,13 +1605,14 @@
 
         pinsLayer.appendChild(g);
       });
+
+      document.getElementById("header-sub").textContent = `Valley Precinct · ${visibleCount} live spot${visibleCount === 1 ? "" : "s"}`;
     }
 
     function renderDetail() {
       const v = venues.find(x => x.id === selectedId);
       const st = computeVenueStats(v);
-      const el = document.getElementById("venue-detail");
-
+      const el = document.getElementById("panel-explore");
       const warnTags = new Set(["Sausage Fest", "Long Line", "Dead Room"]);
       const goodTags = new Set(["Good Ratio", "Live DJ", "No Cover"]);
 
@@ -978,7 +1625,7 @@
         <div class="promo-card">
           <div>
             <strong>🟣 ${v.promo.text}</strong>
-            <small>Paired vendor promo · Code: ${v.promo.code}</small>
+            <small>Vendor promo · Code: ${v.promo.code}</small>
           </div>
           <button class="btn btn-promo ${v.promo.claimed ? "claimed" : ""}" id="claim-promo-btn">
             ${v.promo.claimed ? "Saved ✓" : "Claim"}
@@ -989,7 +1636,7 @@
       const feedHtml = v.reports.map(r => `
         <div class="vibe-item">
           <div class="vibe-top">
-            <span class="vibe-user">${r.status === "green" ? "🟢" : r.status === "yellow" ? "🟡" : "🔴"} ${r.user} · Music: ${r.music}</span>
+            <span class="vibe-user">${r.status === "green" ? "🟢" : r.status === "yellow" ? "🟡" : "🔴"} ${r.user} · ${r.music}</span>
             <span class="vibe-time">${r.time}</span>
           </div>
           <div class="vibe-note">${r.note}</div>
@@ -997,39 +1644,46 @@
       `).join("");
 
       el.innerHTML = `
-        <div class="venue-header">
-          <div>
-            <span class="status-badge ${st.color}">${st.label}</span>
-            <h2 style="margin-top:6px;">${v.name}</h2>
-            <div class="venue-sub">${v.category} · ${v.hours}</div>
+        <div class="card">
+          <div class="venue-peek-row">
+            <div style="min-width:0;">
+              <span class="status-badge ${st.color}">${st.label}</span>
+              <div class="venue-title">${v.name}</div>
+              <div class="venue-sub">${v.category} · ${v.distance} · ${v.waitMins === 0 ? "Walk-in" : v.waitMins + "m wait"}</div>
+            </div>
+            <div class="score-box">
+              <div class="score-num" style="color:${statusHex(st.color)}">${st.score}</div>
+              <div class="score-label">Vibe</div>
+            </div>
           </div>
-          <div class="score-box">
-            <div class="score-num" style="color:${statusHex(st.color)}">${st.score}</div>
-            <div class="score-label">Vibe Score</div>
+
+          <div class="quick-actions">
+            <button class="btn btn-primary" style="flex:1;" id="sheet-vibe-btn">+ Drop Vibe</button>
+            <button class="btn btn-outline" id="sheet-toggle-btn">${sheetSnap === "peek" && isMobile() ? "Details ▲" : "Go / Info"}</button>
           </div>
+
+          <div class="stats-grid">
+            <div class="stat"><span class="val">${v.attendance}%</span><span class="lbl">Attendance</span></div>
+            <div class="stat"><span class="val">${v.waitMins === 0 ? "Walk-in" : v.waitMins + " min"}</span><span class="lbl">Door Wait</span></div>
+            <div class="stat"><span class="val">${v.music}</span><span class="lbl">Music</span></div>
+          </div>
+
+          <div style="font-size:12px; color:var(--muted);">
+            👥 <strong>Who's there:</strong> ${v.demographic} · ${v.hours}
+          </div>
+
+          <div class="tag-row">${tagsHtml}</div>
+          ${promoHtml}
         </div>
 
-        <div class="stats-grid">
-          <div class="stat"><span class="val">${v.attendance}%</span><span class="lbl">Attendance</span></div>
-          <div class="stat"><span class="val">${v.waitMins === 0 ? "Walk-in" : v.waitMins + " min"}</span><span class="lbl">Door Wait</span></div>
-          <div class="stat"><span class="val">${v.music}</span><span class="lbl">Music</span></div>
-        </div>
-
-        <div style="font-size:11.5px; color:var(--muted);">
-          👥 <strong>Who's there:</strong> ${v.demographic}
-        </div>
-
-        <div class="tag-row">${tagsHtml}</div>
-        ${promoHtml}
-
-        <div style="margin-top:14px;">
+        <div class="card" style="margin-top:12px;">
           <div class="section-title"><span>Signal Fusion Weights</span></div>
           <div class="fusion-row">
             <div class="fusion-head"><span>Live Viberz (${Math.round(st.wViber * 100)}%)</span><span>${st.viberAvg}/100</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${st.viberAvg}%; background:var(--accent);"></div></div>
           </div>
           <div class="fusion-row">
-            <div class="fusion-head"><span>Hourly Baseline Forecast (${Math.round(st.wBase * 100)}%)</span><span>${v.baselineScore}/100</span></div>
+            <div class="fusion-head"><span>Hourly Baseline (${Math.round(st.wBase * 100)}%)</span><span>${v.baselineScore}/100</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${v.baselineScore}%; background:#64748b;"></div></div>
           </div>
           <div class="fusion-row" style="margin-bottom:0;">
@@ -1038,8 +1692,8 @@
           </div>
         </div>
 
-        <div style="margin-top:14px;">
-          <div class="section-title"><span>Recent Viberz Feed</span><span>${v.reports.length} reports</span></div>
+        <div class="card" style="margin-top:12px;">
+          <div class="section-title"><span>Recent Viberz Feed</span><span>${v.reports.length}</span></div>
           ${feedHtml}
         </div>
       `;
@@ -1048,22 +1702,66 @@
       if (claimBtn) {
         claimBtn.addEventListener("click", () => {
           v.promo.claimed = true;
+          haptic(14);
           renderDetail();
-          showToast(`Promo saved: ${v.promo.code}`);
+          showToast(`Saved promo code: ${v.promo.code}`);
         });
       }
+
+      document.getElementById("sheet-vibe-btn").addEventListener("click", openVibeModal);
+      document.getElementById("sheet-toggle-btn").addEventListener("click", () => {
+        if (isMobile()) {
+          setSheetSnap(sheetSnap === "peek" ? "full" : "peek");
+          renderDetail();
+        } else {
+          showToast(`${v.name} · ${v.distance} walk`);
+        }
+      });
     }
 
-    // Tabs
-    document.querySelectorAll(".mode-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["explore", "crawl", "vendor"].forEach(t => {
-          document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+    function renderFeed() {
+      const el = document.getElementById("panel-feed");
+      const sorted = [...venues].map(v => ({ v, st: computeVenueStats(v) })).sort((a, b) => b.st.score - a.st.score);
+      el.innerHTML = `<div class="section-title" style="padding:2px 2px 0;"><span>Ranked by Live Vibe</span><span>${sorted.length} venues</span></div>` +
+        sorted.map(({ v, st }) => `
+          <div class="feed-row ${v.id === selectedId ? "selected" : ""}" data-id="${v.id}" style="margin-top:8px;">
+            <div class="feed-score" style="background:${statusHex(st.color)}">${st.score}</div>
+            <div class="feed-meta">
+              <h3>${v.name}${v.promo ? ' <span class="dot promo"></span>' : ""}</h3>
+              <p>${v.distance} · ${v.waitMins === 0 ? "Walk-in" : v.waitMins + "m wait"} · Music: ${v.music} · ${v.tags.slice(0, 2).join(", ")}</p>
+            </div>
+          </div>
+        `).join("");
+
+      el.querySelectorAll(".feed-row").forEach(row => {
+        row.addEventListener("click", () => {
+          selectedId = row.dataset.id;
+          haptic(10);
+          renderMap();
+          renderDetail();
+          renderFeed();
+          switchTab("explore");
+          if (isMobile()) setSheetSnap("half");
         });
       });
+    }
+
+    // Tab switching (synced between desktop & mobile bottom bar)
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".d-tab, .b-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["explore", "feed", "crawl", "vendor", "about"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.getElementById("sheet-scroll").scrollTop = 0;
+      if (isMobile()) {
+        setSheetSnap(tab === "explore" ? "peek" : tab === "about" ? "full" : "half");
+      }
+      haptic(6);
+    }
+
+    document.querySelectorAll(".d-tab, .b-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     // Filters
@@ -1072,16 +1770,33 @@
         document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         activeFilter = btn.dataset.filter;
+        haptic(6);
         renderMap();
       });
     });
 
-    // Vibe check form controls
+    // Vibe Check Modal
+    const modal = document.getElementById("vibe-modal");
+    function openVibeModal() {
+      const v = venues.find(x => x.id === selectedId);
+      document.getElementById("modal-venue-name").textContent = `${v.name} · +25 XP`;
+      modal.classList.add("open");
+      haptic(10);
+    }
+    function closeVibeModal() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("open-vibe-modal").addEventListener("click", openVibeModal);
+    document.getElementById("close-vibe-modal").addEventListener("click", closeVibeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeVibeModal(); });
+
     document.querySelectorAll("#vibe-status-picker .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#vibe-status-picker .seg-btn").forEach(b => b.className = "seg-btn");
         formStatus = btn.dataset.val;
         btn.classList.add(`sel-${formStatus}`);
+        haptic(6);
       });
     });
 
@@ -1090,6 +1805,7 @@
         document.querySelectorAll("#music-picker .seg-btn").forEach(b => b.className = "seg-btn");
         formMusic = btn.dataset.val;
         btn.classList.add("sel-blue");
+        haptic(6);
       });
     });
 
@@ -1103,6 +1819,7 @@
           formTags.add(t);
           btn.classList.add("selected");
         }
+        haptic(6);
       });
     });
 
@@ -1112,7 +1829,7 @@
       const picked = Array.from(formTags);
 
       v.reports.unshift({
-        user: "You (Scout)",
+        user: "You",
         status: formStatus,
         music: formMusic,
         time: "Just now",
@@ -1126,50 +1843,47 @@
       v.tags = v.tags.slice(0, 5);
 
       xp += 25;
-      document.getElementById("xp-display").textContent = `Viber Scout · ${xp} XP`;
+      document.getElementById("xp-display").textContent = `${xp} XP`;
       document.getElementById("vibe-note").value = "";
       formTags.clear();
       document.querySelectorAll("#tag-picker .pick-tag").forEach(b => b.classList.remove("selected"));
 
+      closeVibeModal();
+      haptic(18);
       renderMap();
       renderDetail();
-      showToast(`Live Vibe posted to ${v.name} (+25 XP)`);
+      renderFeed();
+      showToast(`Posted live to ${v.name} (+25 XP)`);
     });
 
     // Crawl Builder
     document.getElementById("build-crawl").addEventListener("click", () => {
       const mode = document.getElementById("crawl-mode").value;
       const scored = venues.map(v => ({ v, st: computeVenueStats(v) }));
-
       let picks = [];
-      if (mode === "balanced") {
-        picks = ["brass-tap", "palm-courtyard", "neon-loft"];
-      } else if (mode === "dance") {
-        picks = scored
-          .sort((a, b) => (b.v.music === "Awesome" ? 20 : 0) + b.st.score - ((a.v.music === "Awesome" ? 20 : 0) + a.st.score))
-          .slice(0, 3)
-          .map(x => x.v.id);
-      } else if (mode === "chill") {
-        picks = ["copper-owl", "brass-tap", "palm-courtyard"];
-      } else {
-        picks = venues.filter(v => v.promo).slice(0, 3).map(v => v.id);
-      }
+      if (mode === "balanced") picks = ["brass-tap", "palm-courtyard", "neon-loft"];
+      else if (mode === "dance") {
+        picks = scored.sort((a, b) => (b.v.music === "Awesome" ? 20 : 0) + b.st.score - ((a.v.music === "Awesome" ? 20 : 0) + a.st.score)).slice(0, 3).map(x => x.v.id);
+      } else if (mode === "chill") picks = ["copper-owl", "brass-tap", "palm-courtyard"];
+      else picks = venues.filter(v => v.promo).slice(0, 3).map(v => v.id);
 
       crawlStops = picks;
+      resetCamera();
       renderMap();
+      haptic(16);
 
       const res = document.getElementById("crawl-results");
-      res.innerHTML = `<div class="section-title"><span>Recommended Route</span><span>~14 min total walk</span></div>` +
+      res.innerHTML = `<div class="section-title"><span>Recommended Route</span><span>~14m walk</span></div>` +
         picks.map((id, idx) => {
           const v = venues.find(x => x.id === id);
           const st = computeVenueStats(v);
-          const walk = idx === 0 ? "Start here" : `${4 + idx * 2} min walk from Stop ${idx}`;
+          const walk = idx === 0 ? "Start here" : `${4 + idx * 2}m walk from Stop ${idx}`;
           return `
             <div class="stop-row" data-jump="${v.id}">
               <div class="stop-num">${idx + 1}</div>
               <div style="flex:1;">
-                <div style="font-size:13px; font-weight:700;">${v.name} <span style="color:${statusHex(st.color)}">(${st.score})</span></div>
-                <div style="font-size:11px; color:var(--muted);">${walk} · ${v.category}${v.promo ? " · 🟣 Promo" : ""}</div>
+                <div style="font-size:13.5px; font-weight:800;">${v.name} <span style="color:${statusHex(st.color)}">(${st.score})</span></div>
+                <div style="font-size:11.5px; color:var(--muted);">${walk} · ${v.category}${v.promo ? " · 🟣 Promo" : ""}</div>
               </div>
             </div>
           `;
@@ -1180,16 +1894,19 @@
           selectedId = row.dataset.jump;
           renderMap();
           renderDetail();
+          switchTab("explore");
         });
       });
 
-      showToast("Pub crawl route plotted on map!");
+      if (isMobile()) setSheetSnap("half");
+      showToast("Pub crawl plotted on live map!");
     });
 
     document.getElementById("clear-crawl").addEventListener("click", () => {
       crawlStops = [];
       renderMap();
-      document.getElementById("crawl-results").innerHTML = `<div class="section-title"><span>Route Plan</span></div><p style="font-size:12px; color:var(--muted);">Cleared. Build a new route anytime.</p>`;
+      document.getElementById("crawl-results").innerHTML = `<div class="section-title"><span>Route Plan</span></div><p style="font-size:12.5px; color:var(--muted);">Cleared. Build a new route anytime.</p>`;
+      showToast("Route cleared");
     });
 
     // Vendor Portal
@@ -1215,12 +1932,51 @@
       selectedId = v.id;
       renderMap();
       renderDetail();
-      showToast(`Vendor update live for ${v.name}!`);
+      renderFeed();
+      switchTab("explore");
+      haptic(16);
+      showToast(`Live vendor update pushed to ${v.name}`);
     });
 
-    // Initial render
+    // About Tab: Interactive Signal Fusion Simulator
+    function updateFusionSim() {
+      const vb = parseInt(document.getElementById("sim-viber").value, 10);
+      const bs = parseInt(document.getElementById("sim-base").value, 10);
+      const vd = parseInt(document.getElementById("sim-vendor").value, 10);
+      const wt = parseInt(document.getElementById("sim-wait").value, 10);
+      const penalty = wt >= 25 ? 18 : wt >= 15 ? 8 : 0;
+
+      const score = Math.max(8, Math.min(99, Math.round(vb * 0.55 + bs * 0.25 + vd * 0.20 - penalty)));
+      const color = score >= 70 ? "green" : score >= 45 ? "yellow" : "red";
+      const label = color === "green" ? "Go Now" : color === "yellow" ? "Warming / Mid" : "Skip / Wait";
+
+      document.getElementById("sim-viber-val").textContent = vb;
+      document.getElementById("sim-base-val").textContent = bs;
+      document.getElementById("sim-vendor-val").textContent = vd;
+      document.getElementById("sim-wait-val").textContent = wt === 0 ? "Walk-in" : `${wt} min`;
+      document.getElementById("sim-formula").textContent = `0.55×${vb} + 0.25×${bs} + 0.20×${vd} − ${penalty}`;
+
+      const badge = document.getElementById("sim-badge");
+      badge.className = `status-badge ${color}`;
+      badge.textContent = label;
+
+      const scoreEl = document.getElementById("sim-score");
+      scoreEl.textContent = score;
+      scoreEl.style.color = statusHex(color);
+    }
+
+    ["sim-viber", "sim-base", "sim-vendor", "sim-wait"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateFusionSim);
+    });
+    updateFusionSim();
+
+    window.addEventListener("resize", () => setSheetSnap(sheetSnap));
+
+    // Initial boot
     renderMap();
     renderDetail();
+    renderFeed();
+    setSheetSnap("peek");
   </script>
 </body>
 </html>
