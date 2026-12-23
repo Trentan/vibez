@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="./assets/vibez-logo.jpg" alt="Vibez — Party Hotspots Worldwide" width="260" />
+  <img src="./assets/vibez-v-beacon.jpg" alt="Vibez V-Beacon Icon" width="170" />
+  &nbsp;&nbsp;
+  <img src="./assets/vibez-pulse-pin.jpg" alt="Vibez Pulse-Pin Emblem" width="170" />
 </p>
 
 # Vibez
