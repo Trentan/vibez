@@ -697,28 +697,37 @@
       font-weight: 700;
       border-radius: 12px;
       cursor: pointer;
-      transition: color 0.15s;
+      transition: color 0.15s, background 0.15s;
+      padding: 4px 2px;
     }
-    .b-tab svg { width: 21px; height: 21px; stroke-width: 2; }
-    .b-tab.active { color: var(--accent); }
+    .b-tab svg { width: 20px; height: 20px; stroke-width: 2.2; }
+    .b-tab.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
 
     /* Mobile App Layout (< 900px) */
     @media (max-width: 899px) {
       .app {
         display: block;
+        width: 100%;
+        max-width: 100vw;
+        height: 100dvh;
       }
 
       .desktop-tabs { display: none; }
       .map-legend { display: none; }
       .bottom-nav { display: grid; }
       .sheet-handle-wrap { display: flex; }
+      .fab-wrap { display: none; }
 
       .sheet {
         position: fixed;
         left: 0;
         right: 0;
         bottom: calc(var(--tabbar-h) + var(--safe-bottom));
-        height: 76dvh;
+        height: 74dvh;
+        max-width: 100vw;
         border-left: none;
         border-top: 1px solid var(--border-strong);
         border-radius: 22px 22px 0 0;
@@ -729,26 +738,20 @@
       .sheet.dragging { transition: none; }
 
       .sheet-scroll {
-        padding: 4px 14px 20px;
+        padding: 4px 12px 20px;
       }
 
       .map-controls {
         bottom: auto;
-        top: calc(122px + var(--safe-top));
-        right: 12px;
+        top: calc(114px + var(--safe-top));
+        right: 10px;
+        gap: 6px;
       }
 
-      .fab-wrap {
-        position: fixed;
-        right: 12px;
-        bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 178px);
-        z-index: 30;
-        transition: opacity 0.2s, transform 0.2s;
-      }
-      .fab-wrap.hide {
-        opacity: 0;
-        pointer-events: none;
-        transform: scale(0.85);
+      .map-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
       }
     }
 
@@ -1385,10 +1388,10 @@
     let sheetSnap = "peek"; // peek | half | full
 
     function getSnapOffset(snap) {
-      const h = sheetEl.getBoundingClientRect().height || window.innerHeight * 0.76;
+      const h = sheetEl.getBoundingClientRect().height || window.innerHeight * 0.74;
       if (snap === "full") return 0;
-      if (snap === "half") return Math.round(h * 0.36);
-      return Math.max(0, h - 166); // peek height
+      if (snap === "half") return Math.round(h * 0.34);
+      return Math.max(0, h - 150); // compact peek height so map stays prominent
     }
 
     function setSheetSnap(snap) {
