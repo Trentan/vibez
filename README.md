@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/vibez-logo.jpg" alt="Vibez — Party Hotspots Worldwide" width="260" />
+</p>
+
 # Vibez
 
 > **Waze for nightlife.** A real-time, crowd-signalled map for party areas, clubs, pubs, and venues—showing **where it's busy**, **what the vibe is right now**, and **where to go next** (or crawl) when you're in an unfamiliar area.
